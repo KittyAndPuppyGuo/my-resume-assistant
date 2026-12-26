@@ -146,7 +146,7 @@ http://localhost:3000
 
 - 产品：`AI简历会员（月付）`
 - 价格：`USD 1.00 / 月`
-- Test 产品 ID：`PROD_6xbYTw30rLo3AIV5N9IaOC`
+- Test 产品 ID：`xxxx`
 - Pro 权益：发布和更新公开在线简历主页
 
 结账接口为 `POST /api/billing/checkout`，会员状态接口为 `GET /api/billing/status`。正式 Webhook 地址为 `/api/webhooks/waffo`，它会校验原始请求体签名、环境、商店 ID，并按事件 ID 幂等处理。支付成功返回页不能直接开通会员，权益只由经过验证的 Webhook 更新数据库。
@@ -154,7 +154,7 @@ http://localhost:3000
 本地 Test Webhook 可使用 Waffo CLI：
 
 ```powershell
-npx @waffo/pancake-cli listen --store-id STO_3uqUvrhm9bdsQrTZNR0Wqj --forward-to http://localhost:3000/api/webhooks/waffo-local --json
+npx @waffo/pancake-cli listen --store-id xxxx --forward-to http://localhost:3000/api/webhooks/waffo-local --json
 ```
 
 监听器启动后，将 `ready` 事件中的 `data.signingPublicKey` 写入项目根目录的 `listener-public.pem`。该文件已被 Git 忽略，每次重启监听器都需要更新。Test 支付可使用失败/成功测试卡验证订阅尚未生效与激活后的发布权限。
