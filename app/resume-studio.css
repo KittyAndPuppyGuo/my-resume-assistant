@@ -2144,6 +2144,77 @@
     #12151f;
 }
 
+.publish-membership-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 16px;
+  padding: 16px 17px;
+  border: 1px solid rgba(125, 121, 238, 0.42);
+  border-radius: 12px;
+  background:
+    radial-gradient(
+      260px 130px at 100% 0,
+      rgba(125, 121, 238, 0.14),
+      transparent 72%
+    ),
+    #12151f;
+}
+
+.publish-membership-card.is-active {
+  border-color: rgba(139, 215, 180, 0.34);
+  background:
+    radial-gradient(
+      260px 130px at 100% 0,
+      rgba(139, 215, 180, 0.1),
+      transparent 72%
+    ),
+    #12151f;
+}
+
+.publish-membership-card > div:first-child > span {
+  color: #aaa7f6;
+  font-size: 9px;
+  font-weight: 780;
+}
+
+.publish-membership-card.is-active > div:first-child > span {
+  color: var(--studio-lime);
+}
+
+.publish-membership-card h3 {
+  margin: 4px 0 0;
+  color: var(--studio-ink);
+  font-size: 14px;
+  font-weight: 680;
+}
+
+.publish-membership-card p {
+  margin: 6px 0 0;
+  color: #8992ab;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.publish-membership-price {
+  display: flex;
+  flex: none;
+  align-items: baseline;
+  color: #fff;
+}
+
+.publish-membership-price strong {
+  font-size: 21px;
+  letter-spacing: -0.035em;
+}
+
+.publish-membership-price span {
+  margin-left: 3px;
+  color: #8d95ad;
+  font-size: 10px;
+}
+
 .publish-contact-head {
   display: flex;
   align-items: flex-start;
@@ -2425,6 +2496,86 @@
   justify-content: center;
 }
 
+.billing-result-page {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  padding: 28px;
+  background:
+    radial-gradient(680px 420px at 85% 0, rgba(125, 121, 238, 0.15), transparent 68%),
+    radial-gradient(560px 380px at 8% 100%, rgba(240, 139, 98, 0.09), transparent 68%),
+    #10121a;
+  color: #f3f5ff;
+}
+
+.billing-result-card {
+  width: min(560px, 100%);
+  padding: 38px;
+  border: 1px solid #363c53;
+  border-radius: 18px;
+  background: rgba(24, 27, 39, 0.94);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.42);
+  text-align: center;
+}
+
+.billing-result-card h1 {
+  margin: 0;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 620;
+  letter-spacing: -0.045em;
+  line-height: 1.14;
+}
+
+.billing-result-card > p:not(.studio-kicker) {
+  max-width: 440px;
+  margin: 15px auto 0;
+  color: #9ba3bd;
+  font-size: 13px;
+  line-height: 1.75;
+}
+
+.billing-result-spinner,
+.billing-result-check,
+.billing-result-wait {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 20px;
+  border-radius: 50%;
+}
+
+.billing-result-spinner {
+  border: 2px solid rgba(125, 121, 238, 0.25);
+  border-top-color: #aaa7f6;
+  border-right-color: #f0a083;
+  animation: interaction-feedback-spin 720ms linear infinite;
+}
+
+.billing-result-check {
+  border: 1px solid rgba(139, 215, 180, 0.45);
+  background: rgba(139, 215, 180, 0.11);
+  color: var(--studio-lime);
+  font-size: 23px;
+  font-weight: 800;
+}
+
+.billing-result-wait {
+  border: 1px solid rgba(240, 139, 98, 0.45);
+  background: rgba(240, 139, 98, 0.11);
+  color: #f0a083;
+  font-size: 22px;
+  font-weight: 800;
+}
+
+.billing-result-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 9px;
+  margin-top: 26px;
+}
+
 .session-recovery-mark {
   display: grid;
   place-items: center;
@@ -2623,6 +2774,12 @@
   .publish-contact-head {
     flex-direction: column;
     gap: 8px;
+  }
+
+  .publish-membership-card {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
   }
 
   .publish-contact-row {

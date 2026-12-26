@@ -68,6 +68,7 @@ export default function PublishDialog({
   content,
   alreadyPublished,
   defaultIndexable,
+  isPro,
   onContentChange,
   onSave,
   onOpenContactEditor,
@@ -81,6 +82,7 @@ export default function PublishDialog({
   content: ResumePageContent;
   alreadyPublished: boolean;
   defaultIndexable: boolean;
+  isPro: boolean;
   onContentChange: (content: ResumePageContent) => void;
   onSave: () => Promise<number | null>;
   onOpenContactEditor: () => void;
@@ -183,6 +185,36 @@ export default function PublishDialog({
     setBusy(true);
     setError(null);
     try {
+      if (!isPro) {
+        const response = await fetch("/api/billing/checkout", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ pageId }),
+        });
+        const payload = (await response.json()) as
+          | { ok: true; data: { checkoutUrl: string } }
+          | { ok: false; error: { code: string; message: string } };
+        if (response.status === 401) {
+          window.location.href = `/login?next=${encodeURIComponent(
+            `/studio/resume-pages/${pageId}/edit`,
+          )}`;
+          return;
+        }
+        if (response.status === 409 && !payload.ok) {
+          window.location.reload();
+          return;
+        }
+        if (!response.ok || !payload.ok) {
+          setError(
+            payload.ok
+              ? "暂时无法创建支付页面，请稍后重试。"
+              : payload.error.message,
+          );
+          return;
+        }
+        window.location.assign(payload.data.checkoutUrl);
+        return;
+      }
       const latestRevision = await onSave();
       if (latestRevision === null) {
         setError(
@@ -299,6 +331,31 @@ export default function PublishDialog({
                 </span>
               ))}
             </div>
+
+            <section
+              className={`publish-membership-card ${
+                isPro ? "is-active" : ""
+              }`}
+              aria-label="AI 简历会员"
+            >
+              <div>
+                <span>{isPro ? "Pro 已生效" : "发布主页需要 Pro"}</span>
+                <h3>
+                  {isPro
+                    ? "AI 简历会员可以使用发布与更新权益"
+                    : "开通 AI 简历会员，发布和更新公开主页"}
+                </h3>
+                <p>
+                  {isPro
+                    ? "付款或续费状态发生变化时，权益会通过安全回调自动同步。"
+                    : "订阅后返回当前页面，即可发布第一版主页或同步最新修改。"}
+                </p>
+              </div>
+              <div className="publish-membership-price">
+                <strong>USD 1.00</strong>
+                <span>/ 月</span>
+              </div>
+            </section>
 
             <section
               className={`publish-contact-card ${
@@ -452,16 +509,24 @@ export default function PublishDialog({
                 type="button"
                 className="studio-primary-btn"
                 onClick={handlePublish}
-                disabled={busy || !canPublish}
+                disabled={busy || (isPro && !canPublish)}
               >
                 {busy
-                  ? "正在生成公开快照…"
-                  : alreadyPublished
-                    ? "更新公开页"
-                    : "发布并生成链接"}
+                  ? isPro
+                    ? "正在生成公开快照…"
+                    : "正在前往支付页面…"
+                  : !isPro
+                    ? "订阅 Pro · USD 1/月"
+                    : alreadyPublished
+                      ? "更新公开页"
+                      : "发布并生成链接"}
               </button>
             </div>
-            {!canPublish ? (
+            {!isPro ? (
+              <p className="publish-block-note">
+                订阅成功后返回此页面，再点击发布即可。
+              </p>
+            ) : !canPublish ? (
               <p className="publish-block-note">
                 在上方填写或公开至少一种联系方式后，即可发布。
               </p>

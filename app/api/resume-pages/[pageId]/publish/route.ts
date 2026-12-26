@@ -7,6 +7,7 @@ import {
   readJsonObject,
 } from "@/lib/resume-pages/api";
 import { publishResumePage } from "@/lib/resume-pages/repository";
+import { hasProAccess } from "@/lib/waffo/repository";
 
 export const runtime = "nodejs";
 
@@ -17,6 +18,13 @@ interface RouteContext {
 export async function POST(request: Request, context: RouteContext) {
   const user = await getApiUser();
   if (!user) return apiError("UNAUTHORIZED", "登录状态已失效。", 401);
+  if (!(await hasProAccess(user.id))) {
+    return apiError(
+      "SUBSCRIPTION_REQUIRED",
+      "发布或更新公开主页需要开通 AI 简历会员。",
+      402,
+    );
+  }
   const { pageId } = await context.params;
   const body = await readJsonObject(request);
   if (!body) return apiError("INVALID_JSON", "请求内容格式不正确。");

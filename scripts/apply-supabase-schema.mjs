@@ -32,6 +32,10 @@ const resumePagesSql = await readFile(
   join(rootDir, "supabase", "resume_pages_migration.sql"),
   "utf8",
 );
+const waffoBillingSql = await readFile(
+  join(rootDir, "supabase", "waffo_billing_migration.sql"),
+  "utf8",
+);
 const client = new pg.Client({
   connectionString,
   ssl: { rejectUnauthorized: false },
@@ -41,6 +45,7 @@ try {
   await client.connect();
   await client.query(sql);
   await client.query(resumePagesSql);
+  await client.query(waffoBillingSql);
 
   const tables = await client.query(
     `select tablename
@@ -48,7 +53,8 @@ try {
      where schemaname = 'public'
        and tablename in (
          'profiles', 'resumes', 'jobs', 'analyses', 'usage_events',
-         'resume_pages', 'resume_page_publications'
+         'resume_pages', 'resume_page_publications',
+         'waffo_subscriptions', 'waffo_webhook_events'
        )
      order by tablename`,
   );
@@ -59,7 +65,8 @@ try {
      where schemaname = 'public'
        and tablename in (
          'profiles', 'resumes', 'jobs', 'analyses', 'usage_events',
-         'resume_pages', 'resume_page_publications'
+         'resume_pages', 'resume_page_publications',
+         'waffo_subscriptions', 'waffo_webhook_events'
        )
      order by tablename, policyname`,
   );

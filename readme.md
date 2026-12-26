@@ -51,6 +51,12 @@ SUPABASE_DB_URL=你的 Supabase PostgreSQL 连接地址
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 是 | Supabase 项目的 publishable key，不要填写 `service_role` key。 |
 | `SUPABASE_DB_URL` | 是 | Supabase 的 PostgreSQL 连接字符串，用于服务端保存分析历史、在线简历页和执行数据库脚本。 |
 | `NEXT_PUBLIC_SITE_URL` | 否 | 公开简历页生成 canonical 和分享链接时使用的站点地址，例如 `http://localhost:3000`。 |
+| `WAFFO_ENVIRONMENT` | 否 | Waffo 运行环境，默认 `test`；生产部署时才设置为 `prod`。 |
+| `WAFFO_MERCHANT_ID` | 接入支付时必填 | Waffo 商户 ID，不是 Store ID。 |
+| `WAFFO_PRIVATE_KEY` | 接入支付时必填 | Waffo 服务端 RSA 私钥，支持字面量 `\n`；禁止暴露到浏览器或提交到 Git。 |
+| `WAFFO_PRIVATE_KEY_BASE64` | 否 | 可替代 `WAFFO_PRIVATE_KEY`，用于部署环境保存 Base64 编码后的 PEM。 |
+| `WAFFO_STORE_ID` | 是 | 目标商店 ID，本项目为 `STO_3uqUvrhm9bdsQrTZNR0Wqj`。 |
+| `WAFFO_PRODUCT_PRO_MONTHLY` | 是 | Pro 月付产品 ID；Test 为 `PROD_6xbYTw30rLo3AIV5N9IaOC`，Production 发布后需替换。 |
 
 > 连接字符串可在 Supabase 控制台的数据库连接页面获取，请将其中的数据库密码替换为真实密码；如果密码含有特殊字符，需要先进行 URL 编码。不要在值两侧添加引号。
 >
@@ -80,6 +86,15 @@ node scripts/verify-resume-pages-schema.mjs
 ```
 
 迁移脚本可重复执行。校验命令应显示 `resume_pages` 与 `resume_page_publications` 两张表均已启用 RLS。
+
+接入 Waffo 订阅支付时，还需执行计费迁移：
+
+```powershell
+node scripts/run-supabase-sql.mjs supabase/waffo_billing_migration.sql
+node scripts/verify-waffo-billing-schema.mjs
+```
+
+校验结果应显示 `waffo_subscriptions` 与 `waffo_webhook_events` 已启用 RLS，并且 `authenticated` 角色不能更新 `profiles.plan`、不能直接写入订阅表。
 
 正常情况下，校验命令会输出：
 
@@ -124,6 +139,25 @@ http://localhost:3000
 公开简历页示例地址为 `http://localhost:3000/p/your-name/frontend-engineer`，访问时不会触发登录。
 
 修改 `.env.local` 后需要停止并重新启动开发服务器，新的环境变量才会生效。
+
+## Waffo 订阅与 Pro 权益
+
+项目使用 Waffo Pancake 的登录用户订阅模式：
+
+- 产品：`AI简历会员（月付）`
+- 价格：`USD 1.00 / 月`
+- Test 产品 ID：`PROD_6xbYTw30rLo3AIV5N9IaOC`
+- Pro 权益：发布和更新公开在线简历主页
+
+结账接口为 `POST /api/billing/checkout`，会员状态接口为 `GET /api/billing/status`。正式 Webhook 地址为 `/api/webhooks/waffo`，它会校验原始请求体签名、环境、商店 ID，并按事件 ID 幂等处理。支付成功返回页不能直接开通会员，权益只由经过验证的 Webhook 更新数据库。
+
+本地 Test Webhook 可使用 Waffo CLI：
+
+```powershell
+npx @waffo/pancake-cli listen --store-id STO_3uqUvrhm9bdsQrTZNR0Wqj --forward-to http://localhost:3000/api/webhooks/waffo-local --json
+```
+
+监听器启动后，将 `ready` 事件中的 `data.signingPublicKey` 写入项目根目录的 `listener-public.pem`。该文件已被 Git 忽略，每次重启监听器都需要更新。Test 支付可使用失败/成功测试卡验证订阅尚未生效与激活后的发布权限。
 
 ## 以生产模式在本地启动
 

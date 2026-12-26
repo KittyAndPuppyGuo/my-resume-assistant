@@ -1,0 +1,16 @@
+{
+  "storeId": "STO_3uqUvrhm9bdsQrTZNR0Wqj",
+  "name": "AI简历会员（月付）",
+  "description": "解锁发布和更新公开在线简历主页",
+  "billingPeriod": "monthly",
+  "prices": {
+    "USD": {
+      "amount": "1.00",
+      "taxCategory": "saas"
+    }
+  },
+  "metadata": {
+    "plan": "pro",
+    "entitlement": "public-resume-publish"
+  }
+}

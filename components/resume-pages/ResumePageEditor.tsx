@@ -72,10 +72,12 @@ export default function ResumePageEditor({
   initialPage,
   userEmail,
   username,
+  isPro,
 }: {
   initialPage: ResumePageRecord;
   userEmail: string;
   username: string | null;
+  isPro: boolean;
 }) {
   const initialDraft = draftFromPage(initialPage);
   const [draft, setDraft] = useState<ResumePageDraft>(initialDraft);
@@ -701,6 +703,7 @@ export default function ResumePageEditor({
         content={draft.content}
         alreadyPublished={isPublished}
         defaultIndexable={publication?.isIndexable ?? true}
+        isPro={isPro}
         onContentChange={(content) =>
           applyDraft((current) => ({ ...current, content }))
         }

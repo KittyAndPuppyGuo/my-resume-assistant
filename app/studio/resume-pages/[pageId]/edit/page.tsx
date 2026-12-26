@@ -5,6 +5,7 @@ import {
   getProfileUsername,
 } from "@/lib/resume-pages/repository";
 import { getCurrentUser } from "@/lib/supabase/auth";
+import { hasProAccess } from "@/lib/waffo/repository";
 
 export const dynamic = "force-dynamic";
 
@@ -26,9 +27,10 @@ export default async function ResumePageEditorPage({
     );
   }
   if (!UUID_PATTERN.test(pageId)) notFound();
-  const [page, username] = await Promise.all([
+  const [page, username, isPro] = await Promise.all([
     getOwnedResumePage(user.id, pageId),
     getProfileUsername(user.id),
+    hasProAccess(user.id),
   ]);
   if (!page) notFound();
   return (
@@ -36,6 +38,7 @@ export default async function ResumePageEditorPage({
       initialPage={page}
       userEmail={user.email ?? ""}
       username={username}
+      isPro={isPro}
     />
   );
 }

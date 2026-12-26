@@ -18,6 +18,9 @@
 /需求文档.md
 /*.pdf
 
+# Temporary Waffo local webhook verification key
+/listener-public.pem
+
 .DS_Store
 npm-debug.log*
 yarn-debug.log*
